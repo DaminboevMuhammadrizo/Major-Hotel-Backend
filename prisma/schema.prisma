@@ -1,0 +1,74 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum UserRole {
+    ADMIN
+    MANAGER
+}
+
+enum Status {
+    ACTIVE
+    INACTIVE
+}
+
+enum RoomStatus {
+    BUSY
+    EMPTY
+    ACTIVE
+    INACTIVE
+}
+
+model Hotel {
+    id          Int     @id @default(autoincrement())
+    title       String
+    link        String?
+    phone       String
+    location    String
+    telegram    String?
+    instagram   String?
+    description String
+    status      Status  @default(ACTIVE)
+
+    user         User[]
+    roomCategory RoomCategory[]
+}
+
+model User {
+    id       Int    @id @default(autoincrement())
+    hotelId  Int?
+    fullname String
+    phone    String @unique
+    password String
+    status   Status @default(ACTIVE)
+
+    hotel Hotel? @relation(fields: [hotelId], references: [id])
+}
+
+model RoomCategory {
+    id      Int     @id @default(autoincrement())
+    hotelId Int
+    title   String
+    desc    String?
+    photo   String?
+    status  Status  @default(ACTIVE)
+
+    hotel Hotel  @relation(fields: [hotelId], references: [id])
+    room  Room[]
+}
+
+model Room {
+    id         Int        @id @default(autoincrement())
+    categoryId Int
+    title      String
+    desc       String?
+    price      Float
+    photos     String[]
+    status     RoomStatus
+
+    roomCategory RoomCategory @relation(fields: [categoryId], references: [id])
+}
