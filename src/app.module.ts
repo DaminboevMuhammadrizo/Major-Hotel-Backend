@@ -6,14 +6,10 @@ import { JwtModules } from './common/config/jwt/jwt.module';
 import { CoreModule } from './common/core/core.module';
 import { SeaderModule } from './common/seeders/seader.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { CompanyModule } from './modules/company/company.module';
-import { UsersModule } from './modules/users/users.module';
-import { MerchantsModule } from './modules/merchants/merchants.module';
-import { DailyOrderModule } from './modules/daily-order/daily-order.module';
-import { MerchantOrderModule } from './modules/merchant-order/merchant-order.module';
-import { AvansModule } from './modules/avans/avans.module';
-import { FruitsModule } from './modules/fruits/fruits.module';
-import { CostsModule } from './modules/costs/costs.module';
+import { HotelModule } from './modules/hotel/hotel.module';
+import { UserModule } from './modules/user/user.module';
+import { RoomCategoryModule } from './modules/room-category/room-category.module';
+import { RoomModule } from './modules/room/room.module';
 
 @Module({
     imports: [
@@ -24,14 +20,10 @@ import { CostsModule } from './modules/costs/costs.module';
         CoreModule,
         SeaderModule,
         AuthModule,
-        CompanyModule,
-        UsersModule,
-        MerchantsModule,
-        DailyOrderModule,
-        MerchantOrderModule,
-        AvansModule,
-        FruitsModule,
-        CostsModule,
+        HotelModule,
+        UserModule,
+        RoomCategoryModule,
+        RoomModule,
     ],
 })
 export class AppModule {}

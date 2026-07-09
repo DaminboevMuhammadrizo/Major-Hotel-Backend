@@ -19,8 +19,8 @@ export class SwaggerManager {
         );
 
         const config = new DocumentBuilder()
-            .setTitle('Hisobchim API')
-            .setDescription('Meva broker hisobi backend API')
+            .setTitle('Hotel API')
+            .setDescription('Hotel backend API')
             .setVersion('1.0')
             .addBearerAuth()
             .build();

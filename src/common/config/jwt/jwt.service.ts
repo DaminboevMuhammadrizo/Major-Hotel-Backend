@@ -6,7 +6,7 @@ import { UserRole } from '@prisma/client';
 export type JwtPayload = {
     id: number;
     role: UserRole;
-    companyId: number;
+    hotelId: number | null;
 };
 
 @Injectable()
