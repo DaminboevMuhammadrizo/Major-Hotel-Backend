@@ -100,31 +100,37 @@ export class RoomController {
     @Post()
     @ApiBearerAuth()
     @UseGuards(AuthGuard, RolesGuard)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.MANAGER, UserRole.ADMIN)
     @UseInterceptors(FilesInterceptor('photos', 10, fileStorages(['image'])))
     @ApiConsumes('multipart/form-data')
     @ApiBody(roomFilesBody)
-    @ApiOperation({ summary: `${UserRole.ADMIN} - Yangi xona yaratish` })
-    create(@Body() dto: CreateRoomDto, @UploadedFiles() photos?: Express.Multer.File[]) {
-        return this.roomService.create(dto, (photos ?? []).map((f) => f.filename));
+    @ApiOperation({ summary: `${UserRole.MANAGER}/${UserRole.ADMIN} - Yangi xona yaratish` })
+    create(
+        @Body() dto: CreateRoomDto,
+        @CurrentUser() user: JwtPayload,
+        @UploadedFiles() photos?: Express.Multer.File[],
+    ) {
+        return this.roomService.create(dto, (photos ?? []).map((f) => f.filename), user);
     }
 
     @Patch(':id')
     @ApiBearerAuth()
     @UseGuards(AuthGuard, RolesGuard)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.MANAGER, UserRole.ADMIN)
     @UseInterceptors(FilesInterceptor('photos', 10, fileStorages(['image'])))
     @ApiConsumes('multipart/form-data')
     @ApiBody(roomFilesBody)
-    @ApiOperation({ summary: `${UserRole.ADMIN} - Xonani yangilash` })
+    @ApiOperation({ summary: `${UserRole.MANAGER}/${UserRole.ADMIN} - Xonani yangilash` })
     update(
         @Param('id', ParseIntPipe) id: number,
         @Body() dto: UpdateRoomDto,
+        @CurrentUser() user: JwtPayload,
         @UploadedFiles() photos?: Express.Multer.File[],
     ) {
         return this.roomService.update(
             id,
             dto,
+            user,
             photos?.length ? photos.map((f) => f.filename) : undefined,
         );
     }
@@ -173,9 +179,9 @@ export class RoomController {
     @Delete(':id')
     @ApiBearerAuth()
     @UseGuards(AuthGuard, RolesGuard)
-    @Roles(UserRole.ADMIN)
-    @ApiOperation({ summary: `${UserRole.ADMIN} - Xonani ochirish` })
-    remove(@Param('id', ParseIntPipe) id: number) {
-        return this.roomService.remove(id);
+    @Roles(UserRole.MANAGER, UserRole.ADMIN)
+    @ApiOperation({ summary: `${UserRole.MANAGER}/${UserRole.ADMIN} - Xonani ochirish` })
+    remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: JwtPayload) {
+        return this.roomService.remove(id, user);
     }
 }

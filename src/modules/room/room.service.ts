@@ -20,9 +20,13 @@ const VISIBLE_STATUSES: RoomStatus[] = [RoomStatus.ACTIVE, RoomStatus.BUSY];
 export class RoomService {
     constructor(private readonly prisma: PrismaService) {}
 
-    async create(dto: CreateRoomDto, photos: string[]) {
+    async create(dto: CreateRoomDto, photos: string[], user: JwtPayload) {
         const category = await this.prisma.roomCategory.findUnique({ where: { id: dto.categoryId } });
         if (!category) throw new BadRequestException('Bunday room category mavjud emas');
+
+        if (user.role === UserRole.MANAGER && category.hotelId !== user.hotelId) {
+            throw new ForbiddenException('Bu room category sizning hotelingizga tegishli emas');
+        }
 
         return this.prisma.room.create({
             data: { ...dto, photos },
@@ -71,12 +75,17 @@ export class RoomService {
         return room;
     }
 
-    async update(id: number, dto: UpdateRoomDto, newPhotos?: string[]) {
+    async update(id: number, dto: UpdateRoomDto, user: JwtPayload, newPhotos?: string[]) {
+        await this.assertOwnership(id, user);
         const room = await this.findOne(id);
 
         if (dto.categoryId) {
             const category = await this.prisma.roomCategory.findUnique({ where: { id: dto.categoryId } });
             if (!category) throw new BadRequestException('Bunday room category mavjud emas');
+
+            if (user.role === UserRole.MANAGER && category.hotelId !== user.hotelId) {
+                throw new ForbiddenException('Bu room category sizning hotelingizga tegishli emas');
+            }
         }
 
         if (newPhotos?.length) {
@@ -166,8 +175,8 @@ export class RoomService {
         });
     }
 
-    async remove(id: number) {
-        const room = await this.findOne(id);
+    async remove(id: number, user: JwtPayload) {
+        const room = await this.assertOwnership(id, user);
         room.photos.forEach((p) => unlinkFile(p));
         return this.prisma.room.delete({ where: { id } });
     }
